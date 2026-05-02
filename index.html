@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Só pra você</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@200;300&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #000;
+    color: #fff;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+    position: relative;
+  }
+  section.visible { opacity: 1; transform: translateY(0); }
+  section:not(#s0) { display: none; }
+  #s0 { opacity: 1; transform: translateY(0); display: flex; transition: opacity 0.7s ease, transform 0.7s ease; }
+
+  h1 {
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+    max-width: 600px;
+    color: #fff;
+  }
+
+  .subtitle {
+    font-family: 'Inter', sans-serif;
+    font-weight: 200;
+    font-size: clamp(0.65rem, 2vw, 0.8rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-top: 2.5rem;
+  }
+
+  .section-text {
+    font-size: clamp(1.3rem, 3.5vw, 2rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.8;
+    max-width: 520px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.01em;
+  }
+
+  .btn {
+    margin-top: 4rem;
+    background: transparent;
+    border: 0.5px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.6);
+    font-family: 'Inter', sans-serif;
+    font-weight: 200;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    padding: 14px 44px;
+    cursor: pointer;
+    transition: all 0.6s ease;
+  }
+  .btn:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,0.6);
+  }
+
+  .sticker {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    opacity: 0.82;
+    margin-top: 3.5rem;
+  }
+
+  .audio-block {
+    margin-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .play-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: transparent;
+    border: 0.5px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s ease;
+  }
+  .play-btn:hover { border-color: rgba(255,255,255,0.65); }
+  .play-btn svg { width: 16px; height: 16px; fill: rgba(255,255,255,0.7); }
+
+  .audio-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.25);
+    text-transform: uppercase;
+  }
+
+  .progress-wrap {
+    width: 160px;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    cursor: pointer;
+  }
+  .progress-bar {
+    height: 1px;
+    background: rgba(255,255,255,0.45);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+    margin: 3rem auto 0;
+  }
+
+  #final-section { flex-direction: column; }
+
+  .cover-img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    opacity: 0.88;
+    margin-bottom: 2.5rem;
+  }
+
+  .final-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .big-play {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: transparent;
+    border: 0.5px solid rgba(255,255,255,0.35);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s ease;
+  }
+  .big-play:hover { border-color: rgba(255,255,255,0.75); }
+  .big-play svg { width: 22px; height: 22px; fill: rgba(255,255,255,0.8); }
+
+  .final-progress {
+    width: 100%;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    cursor: pointer;
+  }
+  .final-bar {
+    height: 1px;
+    background: rgba(255,255,255,0.55);
+    width: 0%;
+    transition: width 0.15s linear;
+  }
+
+  .final-text {
+    font-size: clamp(1.2rem, 3vw, 1.7rem);
+    font-style: italic;
+    font-weight: 300;
+    color: rgba(255,255,255,0.85);
+    margin-top: 5rem;
+    line-height: 1.9;
+    max-width: 400px;
+    text-align: center;
+  }
+  .final-text span {
+    display: block;
+    font-size: 0.7em;
+    color: rgba(255,255,255,0.35);
+    margin-top: 1rem;
+    font-style: normal;
+    font-family: 'Inter', sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<section id="s0">
+  <div class="subtitle">uma coisa só pra você</div>
+  <h1 style="margin-top: 2.5rem;">Eu não sabia como falar isso…<br>então fiz do meu jeito.</h1>
+  <button class="btn" onclick="startJourney()">Continuar</button>
+</section>
+
+<section id="s1">
+  <div class="section-text">Isso aqui é só pra você ouvir…</div>
+  <div class="audio-block">
+    <button class="play-btn" id="pb1" onclick="toggleAudio('a1','pb1','pr1')">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress-bar" id="pr1"></div></div>
+    <div class="audio-label">ouvir</div>
+  </div>
+  <img class="sticker" src="https://i.postimg.cc/ncR2mvSS/Captura-de-tela-2026-05-01-234658.png" alt="" />
+</section>
+
+<section id="s2">
+  <div class="section-text">Eu ainda lembro disso…<br>do nada…</div>
+  <div class="audio-block">
+    <button class="play-btn" id="pb2" onclick="toggleAudio('a2','pb2','pr2','a2b')">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress-bar" id="pr2"></div></div>
+    <div class="audio-label">ouvir</div>
+  </div>
+  <img class="sticker" src="https://i.postimg.cc/bwfJ355f/2.png" alt="" />
+</section>
+
+<section id="s3">
+  <div class="section-text">Tem coisa que é pequena…<br>mas fica.</div>
+  <div class="audio-block">
+    <button class="play-btn" id="pb3" onclick="toggleAudio('a3','pb3','pr3')">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress-bar" id="pr3"></div></div>
+    <div class="audio-label">ouvir</div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="section-text">Eu nunca falei direito…<br>mas você mexe comigo de um jeito diferente.</div>
+  <div class="audio-block">
+    <button class="play-btn" id="pb4" onclick="toggleAudio('a4','pb4','pr4')">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress-bar" id="pr4"></div></div>
+    <div class="audio-label">ouvir</div>
+  </div>
+</section>
+
+<section id="s5">
+  <div class="section-text">E mesmo quando eu tento ignorar…<br>eu volto aqui.</div>
+  <div class="audio-block">
+    <button class="play-btn" id="pb5" onclick="toggleAudio('a5','pb5','pr5')">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress-bar" id="pr5"></div></div>
+    <div class="audio-label">ouvir</div>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="section-text">Não é sobre exagero…<br>é só que é você.</div>
+  <div class="audio-block">
+    <button class="play-btn" id="pb6" onclick="toggleAudio('a6','pb6','pr6')">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="progress-wrap"><div class="progress-bar" id="pr6"></div></div>
+    <div class="audio-label">ouvir</div>
+  </div>
+</section>
+
+<section id="s7">
+  <div class="section-text" style="font-size: clamp(1rem, 3vw, 1.5rem); color: rgba(255,255,255,0.65);">
+    Eu juntei tudo isso aqui…
+  </div>
+  <div class="divider"></div>
+  <button class="btn" style="margin-top: 3rem;" onclick="unlockFinal()">Desbloquear</button>
+</section>
+
+<section id="final-section">
+  <div class="final-player">
+    <img class="cover-img" src="https://i.postimg.cc/hvqDpzC1/3.png" alt="capa" />
+    <button class="big-play" id="finalPlayBtn" onclick="toggleFinal()">
+      <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+    </button>
+    <div class="final-progress" onclick="seekFinal(event)">
+      <div class="final-bar" id="finalBar"></div>
+    </div>
+    <div class="audio-label" id="finalLabel">toque para ouvir</div>
+  </div>
+  <div class="final-text">
+    Pra mim… você já é minha escolha.
+    <span>é você… só isso.</span>
+  </div>
+</section>
+
+<audio id="a1"     src="https://files.catbox.moe/9fcoej.ogg"  preload="none"></audio>
+<audio id="a2"     src="https://files.catbox.moe/r12y0b.ogg"  preload="none"></audio>
+<audio id="a2b"    src="https://files.catbox.moe/v9h1jz.ogg"  preload="none"></audio>
+<audio id="a3"     src="https://files.catbox.moe/vh5d76.ogg"  preload="none"></audio>
+<audio id="a4"     src="https://files.catbox.moe/wopnip.ogg"  preload="none"></audio>
+<audio id="a5"     src="https://files.catbox.moe/x9bbxw.ogg"  preload="none"></audio>
+<audio id="a6"     src="https://files.catbox.moe/073qsz.ogg"  preload="none"></audio>
+<audio id="aFinal" src="https://files.catbox.moe/55ush2.mpeg" preload="none"></audio>
+
+<script>
+  const sections = ['s1','s2','s3','s4','s5','s6','s7','final-section'];
+  let currentSection = 0;
+  let progressIntervals = {};
+  let finalPlaying = false;
+
+  function showSection(id) {
+    const el = document.getElementById(id);
+    el.style.display = 'flex';
+    setTimeout(() => el.classList.add('visible'), 60);
+  }
+
+  function revealNext() {
+    if (currentSection >= sections.length) return;
+    showSection(sections[currentSection]);
+    currentSection++;
+  }
+
+  document.addEventListener('scroll', () => {
+    if (currentSection >= sections.length) return;
+    const prev = document.getElementById(sections[currentSection - 1]);
+    if (!prev) return;
+    if (window.scrollY + window.innerHeight > prev.offsetTop + prev.offsetHeight * 0.45) {
+      revealNext();
+    }
+  });
+
+  function startJourney() {
+    const s0 = document.getElementById('s0');
+    s0.style.opacity = '0';
+    s0.style.transform = 'translateY(-20px)';
+    setTimeout(() => {
+      s0.style.display = 'none';
+      revealNext();
+    }, 700);
+  }
+
+  function stopAllAudio() {
+    document.querySelectorAll('audio').forEach(a => {
+      if (!a.paused) { a.pause(); a.currentTime = 0; }
+    });
+    document.querySelectorAll('.play-btn').forEach(b => {
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="rgba(255,255,255,0.7)"><polygon points="5,3 19,12 5,21"/></svg>';
+    });
+    Object.values(progressIntervals).forEach(clearInterval);
+    progressIntervals = {};
+  }
+
+  function setPauseIcon(btnId) {
+    document.getElementById(btnId).innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="rgba(255,255,255,0.7)"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+  }
+
+  function setPlayIcon(btnId) {
+    document.getElementById(btnId).innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="rgba(255,255,255,0.7)"><polygon points="5,3 19,12 5,21"/></svg>';
+  }
+
+  function toggleAudio(audioId, btnId, progressId, nextAudioId) {
+    const audio = document.getElementById(audioId);
+    if (!audio.paused) {
+      audio.pause();
+      setPlayIcon(btnId);
+      clearInterval(progressIntervals[audioId]);
+      return;
+    }
+    stopAllAudio();
+    audio.play();
+    setPauseIcon(btnId);
+
+    progressIntervals[audioId] = setInterval(() => {
+      if (!audio.duration) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById(progressId).style.width = pct + '%';
+    }, 100);
+
+    audio.onended = () => {
+      setPlayIcon(btnId);
+      clearInterval(progressIntervals[audioId]);
+      document.getElementById(progressId).style.width = '0%';
+      if (nextAudioId) {
+        setTimeout(() => { document.getElementById(nextAudioId).play(); }, 600);
+      } else {
+        revealNext();
+      }
+    };
+  }
+
+  function unlockFinal() {
+    document.getElementById('s7').style.opacity = '0.35';
+    revealNext();
+    setTimeout(() => {
+      document.getElementById('final-section').scrollIntoView({ behavior: 'smooth' });
+    }, 500);
+  }
+
+  function toggleFinal() {
+    const audio = document.getElementById('aFinal');
+    const btn   = document.getElementById('finalPlayBtn');
+    const label = document.getElementById('finalLabel');
+
+    if (!finalPlaying) {
+      stopAllAudio();
+      audio.play();
+      finalPlaying = true;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="rgba(255,255,255,0.8)"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      label.textContent = 'tocando…';
+
+      progressIntervals['final'] = setInterval(() => {
+        if (!audio.duration) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        document.getElementById('finalBar').style.width = pct + '%';
+      }, 150);
+
+      audio.onended = () => {
+        finalPlaying = false;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="rgba(255,255,255,0.8)"><polygon points="5,3 19,12 5,21"/></svg>';
+        label.textContent = 'ouvir novamente';
+        clearInterval(progressIntervals['final']);
+      };
+    } else {
+      audio.pause();
+      finalPlaying = false;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="rgba(255,255,255,0.8)"><polygon points="5,3 19,12 5,21"/></svg>';
+      label.textContent = 'continuar';
+      clearInterval(progressIntervals['final']);
+    }
+  }
+
+  function seekFinal(e) {
+    const audio = document.getElementById('aFinal');
+    if (!audio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+  }
+
+  setTimeout(revealNext, 300);
+</script>
+</body>
+</html>
